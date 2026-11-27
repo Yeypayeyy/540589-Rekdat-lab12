@@ -45,6 +45,7 @@ dependency edge; dbt parses all models into a DAG and builds them in topological
 
 ## Part C — Airflow
 DAG `retail_pipeline` unpaused and triggered: all 5 tasks green.
+
 - **report** log: monthly revenue per category, 2024-01 … 2024-06 (18 rows).
 - **extract_load** XCom: `{'customers': 20, 'products': 10, 'sales': 244}`.
 - In `dags/retail_pipeline.py`: schedule `@daily` (cron `0 0 * * *`), `catchup=False`;
@@ -64,6 +65,7 @@ downstream. `make fix` → re-trigger → all green.
 **Discussion.** Yes: `dbt_run` had *already* written the bad row:
 `SELECT * FROM dw.fact_sales WHERE customer_id = 999` returned order 1289. The test only
 detected it afterwards. To stop it earlier:
+
 - `dbt build` runs each model's tests right after building it and **skips everything
   downstream** of a failing test (e.g. the mart would not be rebuilt with bad data);
 - put the `relationships` test on **staging/source** (`stg_sales.customer_id → stg_customers`)
